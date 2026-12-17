@@ -1,0 +1,12 @@
+[
+  {
+    "name": "mail.example.test",
+    "type": "A",
+    "value": "192.0.2.4"
+  },
+  {
+    "name": "example.test",
+    "type": "MX",
+    "value": "10 mail.example.test"
+  }
+]
