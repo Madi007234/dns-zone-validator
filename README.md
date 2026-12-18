@@ -1,91 +1,54 @@
 # DNS Zone Validator
 
-Offline DNS inventory linting with record consistency and dependency checks.
+[Инструкция на русском](docs/README.ru.md)
 
-**Python 3.10+ · No runtime dependencies · Offline-first · JSON / CSV / Markdown / HTML**
+Check a local DNS inventory for invalid addresses, duplicate records, alias conflicts, and missing internal MX targets. The tool also flags inconsistent TTLs for records with the same owner and type.
 
-## Why use it?
+## Run on your computer
 
-Validate A/AAAA addresses, TTL ranges, duplicate records, CNAME conflicts and cycles, and internal MX targets. Review a zone export before deployments.
-
-## Quick start
+Install Python 3.10 or newer. There are no runtime packages to install. Download the repository as a ZIP and extract it, or clone it:
 
 ```bash
 git clone https://github.com/Madi007234/dns-zone-validator.git
 cd dns-zone-validator
-python app.py examples/sample.json
-python app.py examples/sample.json --format html --output report.html
 ```
 
-Open `report.html` in any browser. The report includes summary metrics and a searchable table; it requires no server or JavaScript libraries.
+Run these commands from the folder that contains `app.py`.
 
-## Example input
+### Windows (PowerShell)
 
-```json
-{
-  "zone": "example.test",
-  "records": [
-    {
-      "name": "example.test",
-      "type": "MX",
-      "value": "10 mail.example.test",
-      "ttl": 3600
-    },
-    {
-      "name": "mail.example.test",
-      "type": "A",
-      "value": "192.0.2.10",
-      "ttl": 3600
-    },
-    {
-      "name": "www.example.test",
-      "type": "CNAME",
-      "value": "example.test",
-      "ttl": 300
-    }
-  ]
-}
+```powershell
+py -3 --version
+py -3 app.py examples/sample.json
+py -3 app.py examples/sample.json --format html --output report.html
 ```
 
-## CLI reference
+If `py` is not available, use `python` and check its version first.
 
-| Option | Purpose |
-| --- | --- |
-| `FILE` | JSON input with the structure shown above |
-| `--format json\|csv\|markdown\|html` | Select format (default JSON) |
-| `--output PATH` | Write locally instead of printing |
-| `--strict` | Exit 2 when actionable findings exist; invalid input exits 1 |
-
-## Architecture
-
-```mermaid
-flowchart LR
-    A[JSON input] --> B[Domain validation]
-    B --> C[Analysis engine]
-    C --> D[Structured result]
-    D --> E[JSON / CSV / Markdown / HTML]
-```
-
-`app.py` handles arguments, `dns_zone_validator/engine.py` owns domain rules, `reporting.py` renders results, and `tests/` exercises correctness and failure cases.
-
-## Example report
-
-[Open the generated demonstration report](examples/demo.html) (download and open locally). All example data is synthetic.
-
-## Development
+### Linux and macOS
 
 ```bash
-python -m unittest discover -s tests -v
+python3 --version
+python3 app.py examples/sample.json
+python3 app.py examples/sample.json --format html --output report.html
 ```
 
-## Assumptions and limitations
+Open `report.html` in a browser. It is a local file, so no server is needed.
 
-This lints JSON inventories and does not perform DNS queries, parse BIND zone syntax or validate DNSSEC signatures.
+## Read the results
 
-## Contributing
+The [sample inventory](examples/sample.json) is ready to run. The optional [mixed TTL example](examples/mixed-ttl.json) has two A records for the same owner, one with a TTL of 300 and one with a TTL of 900. The report shows one `INCONSISTENT_RRSET_TTL` finding for the record set.
 
-Open an issue describing a reproducible example, expected result, and actual result. Add a test for domain changes; never include credentials or private data.
+Options: `--format json|csv|markdown|html`, `--output PATH` and `--strict`. The default is JSON printed to the terminal. Invalid input exits with code 1. In strict mode, actionable findings exit with code 2.
 
-## Project status
+## Run the tests
 
-Version 0.2.0 is an educational, AI-assisted portfolio prototype. It is not a certified or production-grade product. Test on representative inputs before use.
+Windows: `py -3 -m unittest discover -s tests -v`
+
+Linux and macOS: `python3 -m unittest discover -s tests -v`
+
+GitHub Actions installs the package and runs the tests on Windows, Ubuntu and macOS with Python 3.10 and 3.13.
+
+## Limits
+
+The input is a JSON inventory, not a BIND zone file. The tool does not query DNS, verify DNSSEC, or change any record.

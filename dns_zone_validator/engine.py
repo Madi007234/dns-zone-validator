@@ -1,14 +1,15 @@
-import ipaddress,re
+import ipaddress
 from collections import defaultdict
 def normalize(name):
     return name.lower().rstrip(".")
 def analyze(data):
-    zone=normalize(data["zone"]);records=data["records"];groups=defaultdict(set);seen=set();rows=[];aliases={};address_names=set()
+    zone=normalize(data["zone"]);records=data["records"];groups=defaultdict(set);seen=set();rows=[];aliases={};address_names=set();rrset_ttls=defaultdict(set)
     def finding(name,kind,code,detail):rows.append({"name":name,"type":kind,"rule":code,"detail":detail})
     for r in records:
         name=normalize(r["name"]);kind=r["type"].upper();value=r["value"].strip();ttl=r["ttl"]
         if name!=zone and not name.endswith("."+zone):finding(name,kind,"OUTSIDE_ZONE","Owner is outside declared zone")
         if type(ttl) is not int or not 0<=ttl<=2147483647:finding(name,kind,"INVALID_TTL","TTL outside valid integer range")
+        else:rrset_ttls[name,kind].add(ttl)
         key=(name,kind,value)
         if key in seen:finding(name,kind,"DUPLICATE","Duplicate record")
         seen.add(key);groups[name].add(kind)
@@ -20,6 +21,10 @@ def analyze(data):
         elif kind=="CNAME":
             if name in aliases and aliases[name]!=normalize(value):finding(name,kind,"MULTIPLE_CNAME","Conflicting alias targets")
             aliases[name]=normalize(value)
+    for (name,kind),ttls in sorted(rrset_ttls.items()):
+        if len(ttls)>1:
+            values=", ".join(map(str,sorted(ttls)))
+            finding(name,kind,"INCONSISTENT_RRSET_TTL",f"Records in this set use different TTLs: {values}")
     for name,kind,value in sorted(seen):
         if kind=="MX":
             parts=value.split()

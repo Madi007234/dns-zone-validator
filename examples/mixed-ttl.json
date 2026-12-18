@@ -1,0 +1,7 @@
+{
+  "zone": "example.test",
+  "records": [
+    {"name": "www.example.test", "type": "A", "value": "192.0.2.10", "ttl": 300},
+    {"name": "www.example.test", "type": "A", "value": "192.0.2.11", "ttl": 900}
+  ]
+}
