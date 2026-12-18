@@ -1,0 +1,7 @@
+[project]
+name = "dns-zone-validator"
+version = "0.2.0"
+description = "Offline DNS inventory linting with record consistency and dependency checks."
+requires-python = ">=3.10"
+[tool.setuptools.packages.find]
+include = ["dns_zone_validator*"]
